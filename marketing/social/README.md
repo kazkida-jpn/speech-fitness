@@ -2,6 +2,8 @@
 
 発話フィットネスのオーガニック投稿を、ストック → 画像生成 → 自動投稿の順で回す仕組みです。
 
+> **2026-12-01 から自動投稿は停止中です。** 当面は手動で投稿するため、`vercel.json` の `crons` から `/social/publish` の設定を外しています。コードと素材はそのまま残してあります。再開するには、`crons` に `{ "path": "/social/publish", "schedule": "0 0 * * 1,3,5" }` を戻し、下の環境変数を本番に入れてデプロイします。以下は、再開したときの動きの説明です。
+
 ```
 marketing/social/queue.json   投稿ストック（本文・ハッシュタグ・画像の指定）
 marketing/social/brand.json   ブランド名・会社名・IGハンドル・共通ハッシュタグ
@@ -10,7 +12,7 @@ scripts/social-render.mjs     queue.json → public/promo/<id>.png（1080×1080�
 src/server/social.ts          Graph API 呼び出しと投稿ログ
 src/app/social/publish+api.ts Vercel Cron が叩くエンドポイント
 supabase/schema.sql           social_posts（投稿済みログ）
-vercel.json                   crons: 月・水・金 09:00 JST
+vercel.json                   crons: 月・水・金 09:00 JST（停止中。設定は外してある）
 ```
 
 ## 仕組み
