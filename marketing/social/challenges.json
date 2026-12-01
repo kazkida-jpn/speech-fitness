@@ -1,0 +1,11 @@
+{
+  "$comment": "今日の発話チャレンジ（Facebook に手動で添付する画像）。1 日 1 項目。`pnpm challenge:render <date>` で public/promo/challenge-<date>.png を書き出す。lines は声に出すときの自然な区切りで改行し、つなげると src/lib/drills.ts の練習文と一致させる（drill はその出典の id）。queue.json とは別管理で、自動投稿の対象にはならない。",
+  "challenges": [
+    {
+      "date": "2026-12-02",
+      "drill": "sibilants",
+      "instruction": "ゆっくり、声に出して3回続けてみましょう",
+      "lines": ["寿司屋の主人が、", "旬の白身魚を", "勧めてくれました。"]
+    }
+  ]
+}

@@ -53,6 +53,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "social:render": "node scripts/social-render.mjs",
+    "challenge:render": "node scripts/challenge-render.mjs",
     "social:publish": "node scripts/social-publish.mjs"
   },
   "private": true

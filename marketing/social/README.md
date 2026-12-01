@@ -129,6 +129,30 @@ SOCIAL_ENDPOINT=... CRON_SECRET=... pnpm social:publish --send
 
 見出しは 1 行 12 文字以内、例文カードは 2 行に収まる長さ（30 文字程度まで）が目安です。長い場合は自動で折り返されますが、レイアウトが崩れていないか画像で確認してください。
 
+## 今日の発話チャレンジ（手動で添付する画像）
+
+Facebook ページに毎日 1 枚、手動で添付する画像です。`queue.json` とは別管理で、自動投稿の対象にはなりません。
+
+```
+marketing/social/challenges.json  日付・短い指示・声に出す文（改行つき）
+marketing/social/templates.mjs    challenge テンプレート
+scripts/challenge-render.mjs      challenges.json → public/promo/challenge-<日付>.png（1080×1080）
+```
+
+翌日分の作り方:
+
+1. `src/lib/drills.ts` の練習文から 1 文選ぶ。
+2. `challenges.json` の `challenges` の末尾に 1 項目足す。
+   - `date`: `YYYY-MM-DD`（画像には「12月3日」の形で出る）
+   - `drill`: 出典のドリル id（`sibilants` など）
+   - `instruction`: 短い指示。1 行に収まる 20 文字程度まで
+   - `lines`: 声に出す文。声に出すときの自然な区切りで 2〜3 行に分ける。つなげると `drills.ts` の文と一字一句同じになるようにする。1 行 9 文字程度までなら今の大きさで出る（長い行があると全体が自動で小さくなる）
+3. `pnpm challenge:render` で末尾の 1 件を書き出す（日付指定は `pnpm challenge:render 2026-12-03`、全件は `--all`）。
+4. `public/promo/challenge-<日付>.png` を目で確認し、Facebook の投稿に添付する。
+5. `pnpm test` を通す（日付の重複、出典の文との一致、画像の有無を検査する）。
+
+画像の文言は `docs/PRODUCT_CONSTITUTION.md` に沿わせます。「言えなければ滑舌が悪い」「これで改善する」のように、画像だけで診断したり効果を保証したりする言い方はしません。
+
 ## 投稿テーマのローテーション
 
 | テーマ                          | 狙い                                                           | テンプレート      |

@@ -109,3 +109,28 @@ describe('queue.json', () => {
     }
   });
 });
+
+describe('challenges.json', () => {
+  it('has one entry per date, each taken from a drill sentence and rendered', async () => {
+    const fs = await import('node:fs');
+    const { DRILLS } = await import('@/lib/drills');
+    const { challenges } = JSON.parse(
+      fs.readFileSync('marketing/social/challenges.json', 'utf8')
+    ) as {
+      challenges: { date: string; drill: string; instruction: string; lines: string[] }[];
+    };
+    const dates = challenges.map((item) => item.date);
+    expect(new Set(dates).size).toBe(dates.length);
+    for (const item of challenges) {
+      expect(item.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(item.instruction.trim().length).toBeGreaterThan(0);
+      const drill = DRILLS.find((candidate) => candidate.id === item.drill);
+      expect(drill, `${item.date}: unknown drill "${item.drill}"`).toBeDefined();
+      expect(drill?.sentences, `${item.date}: not a ${item.drill} sentence`).toContain(
+        item.lines.join('')
+      );
+      const image = `public/promo/challenge-${item.date}.png`;
+      expect(fs.existsSync(image), `${image} missing`).toBe(true);
+    }
+  });
+});

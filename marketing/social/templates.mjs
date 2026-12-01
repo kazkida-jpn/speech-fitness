@@ -191,4 +191,75 @@ ${list.join('\n')}`,
   );
 }
 
+/** "12月2日" from "2026-12-02". Throws on anything that is not a real calendar date. */
+export function formatChallengeDate(isoDate) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate ?? '');
+  const date = match ? new Date(Date.UTC(+match[1], +match[2] - 1, +match[3])) : null;
+  if (!date || date.getUTCMonth() !== +match[2] - 1 || date.getUTCDate() !== +match[3]) {
+    throw new Error(`invalid challenge date "${isoDate}" (expected YYYY-MM-DD)`);
+  }
+  return `${+match[2]}月${+match[3]}日`;
+}
+
+/**
+ * 今日の発話チャレンジ: heading + date, one short instruction, and the words to say out loud as
+ * the largest element. `spec.lines` holds the line breaks as written (break where a speaker
+ * would naturally pause); the font size shrinks to fit the longest line. `markInner` is the
+ * inner markup of assets/brand/mark.svg (viewBox 0 0 1024 1024).
+ *
+ * Not part of `templates`: these cards are rendered by scripts/challenge-render.mjs from
+ * challenges.json and stay out of the auto-publish queue.
+ */
+export function challenge(spec, brand, markInner) {
+  const dateLabel = formatChallengeDate(spec.date);
+  const right = SIZE - MARGIN;
+
+  // Heading row
+  const headingSize = 56;
+  const dateSize = 44;
+  const pillWidth = Math.ceil(measure(dateLabel, dateSize)) + 64;
+  const pillHeight = 76;
+  const pillTop = MARGIN - 6;
+
+  // Instruction
+  const instructionSize = 40;
+  const instructionLines = wrap(spec.instruction, instructionSize, CONTENT_WIDTH);
+  const instructionTop = 226;
+  const instructionHeight = instructionLines.length * instructionSize * 1.45;
+
+  // Card with the words to say
+  const cardTop = instructionTop + instructionHeight + 28;
+  const cardBottom = 852;
+  const cardHeight = cardBottom - cardTop;
+  const textX = MARGIN + 64;
+  const innerWidth = right - 56 - textX;
+  const lineHeight = 1.45;
+  const longest = Math.max(...spec.lines.map((line) => measure(line, 1)));
+  const sentenceSize = Math.floor(
+    Math.min(104, innerWidth / longest, (cardHeight - 96) / (spec.lines.length * lineHeight))
+  );
+  const blockHeight = (spec.lines.length - 1) * sentenceSize * lineHeight + sentenceSize;
+  const firstBaseline = cardTop + (cardHeight - blockHeight) / 2 + sentenceSize * 0.88;
+
+  // Footer: the real logo mark + wordmark
+  const markSize = 80;
+  const markTop = 896;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">
+<title>${escapeXml(`今日の発話チャレンジ ${dateLabel} ${spec.lines.join('')}`)}</title>
+${background()}
+<rect x="${MARGIN}" y="${MARGIN - 4}" width="12" height="68" rx="6" fill="${colors.coral}"/>
+${textBlock(['今日の発話チャレンジ'], { x: MARGIN + 34, y: MARGIN + 50, fontSize: headingSize, weight: 700, fill: colors.greenDark })}
+<rect x="${right - pillWidth}" y="${pillTop}" width="${pillWidth}" height="${pillHeight}" rx="${pillHeight / 2}" fill="${colors.greenDark}"/>
+${textBlock([dateLabel], { x: right - pillWidth / 2, y: pillTop + pillHeight / 2 + dateSize * 0.36, fontSize: dateSize, weight: 700, fill: colors.white, anchor: 'middle' })}
+${textBlock(instructionLines, { x: MARGIN, y: instructionTop + instructionSize * 0.88, fontSize: instructionSize, weight: 700, fill: colors.greenDark, lineHeight: 1.45 })}
+<rect x="${MARGIN}" y="${cardTop}" width="${CONTENT_WIDTH}" height="${cardHeight}" rx="32" fill="${colors.white}" stroke="${colors.line}" stroke-width="2"/>
+<rect x="${MARGIN}" y="${cardTop + 44}" width="12" height="${cardHeight - 88}" rx="6" fill="${colors.coral}"/>
+${textBlock(spec.lines, { x: textX, y: firstBaseline, fontSize: sentenceSize, weight: 700, fill: colors.ink, lineHeight })}
+<svg x="${MARGIN - 8}" y="${markTop}" width="${markSize}" height="${markSize}" viewBox="0 0 1024 1024">${markInner}</svg>
+${textBlock([brand.name], { x: MARGIN + markSize + 8, y: markTop + markSize / 2 + 16, fontSize: 44, weight: 700, fill: colors.ink })}
+${textBlock([brand.company], { x: right, y: markTop + markSize / 2 + 12, fontSize: 28, weight: 400, fill: colors.muted, anchor: 'end' })}
+</svg>`;
+}
+
 export const templates = { statement, drill, steps };
